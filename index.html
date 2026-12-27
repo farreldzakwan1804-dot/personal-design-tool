@@ -1,0 +1,9 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personal Design Tool</title><link rel="stylesheet" href="/src/style.css"></head><body>
+<header>
+<button data-a="new">Baru</button><button data-a="rect">Kotak</button><button data-a="ellipse">Elips</button><button data-a="star">Bintang</button><button data-a="polygon">Poligon</button><button data-a="line">Garis</button><button data-a="font">Import font</button><button data-a="pen">Pen</button><button data-a="text">Teks</button><button data-a="image">Gambar/SVG</button>
+<button data-a="undo">Undo</button><button data-a="redo">Redo</button><button data-a="fit">Pas layar</button>
+<button data-a="open">Buka</button><button data-a="save">Simpan file</button><button data-a="board">+ Artboard</button><select id="boards" title="Artboard aktif"></select><button data-a="delboard">Hapus artboard</button><button data-a="unit">Satuan: px</button><button data-a="grid">Grid</button><button data-a="version">Simpan versi</button><button data-a="svg">SVG</button><button data-a="pdf">PDF</button><button data-a="png">PNG</button><button data-a="jpg">JPG</button>
+<output id="status"></output></header>
+<main><canvas id="view"></canvas><aside><section id="props"></section><h2>Layer</h2><ul id="layers"></ul><h2>Pustaka Elemen</h2><div id="lib-tabs"></div><div id="lib-grid"></div></aside></main>
+<input type="file" id="file" hidden><dialog id="ask"><form method="dialog"><strong>Mau ditaruh di mana?</strong>
+<button value="both">Kanvas + Pustaka Elemen</button><button value="canvas">Kanvas saja</button><button value="library">Pustaka Elemen saja</button><button value="">Batal</button></form></dialog><script type="module" src="/src/main.ts"></script></body></html>
