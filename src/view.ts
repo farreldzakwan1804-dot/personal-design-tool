@@ -19,7 +19,10 @@ export function draw() {
       const t = Math.max(20, 12 / S.zoom);
       for (let y = 0; y < S.doc.h; y += t) for (let x = (y / t) % 2 * t; x < S.doc.w; x += t * 2) ctx.fillRect(x, y, Math.min(t, S.doc.w - x), Math.min(t, S.doc.h - y));
     }
+    // Bagian objek di luar kanvas dipotong, sama seperti hasil export.
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, S.doc.w, S.doc.h); ctx.clip();
     drawDoc(ctx, S.doc, r * S.zoom);
+    ctx.restore();
     if (S.grid) {
       ctx.strokeStyle = '#8a94a855'; ctx.lineWidth = 1 / S.zoom; ctx.beginPath();
       for (let x = GRID; x < S.doc.w; x += GRID) { ctx.moveTo(x, 0); ctx.lineTo(x, S.doc.h); }
