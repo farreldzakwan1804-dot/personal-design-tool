@@ -1,3 +1,4 @@
+import { showFonts } from './fonts';
 import { draw, fit } from './view';
 import { commit, align, flip, distribute, group, toggle, withGroup } from './edit';
 import { UNITS, S, $, current, PRESETS, ctx, fail } from './state';
@@ -67,7 +68,8 @@ export function ui() {
     if (o.kind === 'text') {
       field(box, 'Teks', 'area', o.text!, v => { if (o.chars) o.chars = remap(o.text!, v, o.chars); o.text = v; measure(ctx, o); });
       field(box, 'Ukuran', 'number', Math.round(o.size!), v => { o.size = size(v); measure(ctx, o); });
-      field(box, 'Font', 'text', o.font!, v => { o.font = v || 'sans-serif'; measure(ctx, o); });
+      const pick = document.createElement('button');
+      pick.textContent = `Font: ${o.font!.replace(/"/g, '')} ▾`; pick.onclick = () => showFonts(o); box.append(pick);
       slider(box, 'Ketebalan', 100, 900, weightOf(o), v => { o.weight = v; measure(ctx, o); });
       slider(box, 'Tebal ekstra', 0, 40, o.boost ?? 0, v => o.boost = v);
       letterPanel(box, o);

@@ -261,5 +261,22 @@ await test('situs aset: kategori, cari, tautan', async ({ page }) => {
   await page.screenshot({ path: '/tmp/sites.png' });
 });
 
+await test('pilih font dari daftar', async ({ click, page, objects, exportAs }) => {
+  // CDN ditiru dengan font lokal supaya uji tidak butuh internet.
+  const ttf = await readFile('/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf').catch(() => null);
+  if (!ttf) return console.log('(dilewati: tidak ada font lokal untuk tiruan)');
+  await page.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: ttf, contentType: 'font/ttf', headers: { 'access-control-allow-origin': '*' } }));
+  await click('text');
+  await page.getByText('Font: sans-serif').click();
+  assert.ok(await page.locator('#font-list div button').count() >= 30);
+  await page.fill('#fonts input', 'bebas');
+  await page.screenshot({ path: '/tmp/fonts.png' });
+  await page.getByRole('button', { name: 'Bebas Neue' }).click();
+  await page.locator('#fonts').waitFor({ state: 'detached' });
+  assert.equal((await objects())[0].font, '"Bebas Neue"');
+  assert.equal((await exportAs('pdf')).subarray(0, 4).toString(), '%PDF');
+  await page.getByText('Tersimpan di browser').or(page.getByText('Diekspor')).first().waitFor();
+});
+
 await browser.close(); await server.close();
 process.exit(failed ? 1 : 0);
