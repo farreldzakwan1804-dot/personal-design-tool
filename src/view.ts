@@ -13,6 +13,12 @@ export function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(r * S.zoom, 0, 0, r * S.zoom, r * S.panX, r * S.panY);
     ctx.strokeStyle = '#8a94a8'; ctx.lineWidth = 1 / S.zoom; ctx.strokeRect(0, 0, S.doc.w, S.doc.h);
+    // Alas transparansi selalu terang, supaya tema tidak mengubah tampilan desain.
+    if (S.doc.transparent) {
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, S.doc.w, S.doc.h); ctx.fillStyle = '#e4e4e4';
+      const t = Math.max(20, 12 / S.zoom);
+      for (let y = 0; y < S.doc.h; y += t) for (let x = (y / t) % 2 * t; x < S.doc.w; x += t * 2) ctx.fillRect(x, y, Math.min(t, S.doc.w - x), Math.min(t, S.doc.h - y));
+    }
     drawDoc(ctx, S.doc, r * S.zoom);
     if (S.grid) {
       ctx.strokeStyle = '#8a94a855'; ctx.lineWidth = 1 / S.zoom; ctx.beginPath();
@@ -29,7 +35,7 @@ export function draw() {
     if (S.guides.y !== undefined) { ctx.moveTo(0, S.guides.y); ctx.lineTo(S.doc.w, S.guides.y); }
     ctx.stroke();
     const o = current();
-    ctx.strokeStyle = '#2447d8'; ctx.lineWidth = 1.5 / S.zoom;
+    ctx.strokeStyle = '#f26b1d'; ctx.lineWidth = 1.5 / S.zoom;
     if (S.marquee) ctx.strokeRect(S.marquee.l, S.marquee.t, S.marquee.r - S.marquee.l, S.marquee.b - S.marquee.t);
     if (S.pen) {
       ctx.beginPath();
@@ -49,7 +55,7 @@ export function draw() {
 }
 export function drawBox(o: Obj) {
     ctx.translate(o.x, o.y); ctx.rotate(o.rot * Math.PI / 180);
-    ctx.strokeStyle = ctx.fillStyle = '#2447d8'; ctx.lineWidth = 1.5 / S.zoom;
+    ctx.strokeStyle = ctx.fillStyle = '#f26b1d'; ctx.lineWidth = 1.5 / S.zoom;
     ctx.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
     if (o.locked) return;
     const k = HIT / S.zoom;

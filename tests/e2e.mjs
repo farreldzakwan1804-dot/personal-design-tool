@@ -212,5 +212,16 @@ await test('cari SVG masuk pustaka, ketebalan, edit per huruf', async ({ click, 
   await page.screenshot({ path: '/tmp/ui.png' });
 });
 
+await test('tema gelap tidak mengubah hasil desain', async ({ click, page, exportAs }) => {
+  await click('rect'); await click('text');
+  const before = await exportAs('png'), theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  await page.screenshot({ path: '/tmp/light.png' });
+  await page.click('#theme'); assert.equal(await theme(), 'dark');
+  assert.ok((await exportAs('png')).equals(before));
+  await page.screenshot({ path: '/tmp/dark.png' });
+  await page.reload(); await page.getByText('Membuka').waitFor(); assert.equal(await theme(), 'dark');
+  assert.ok(await page.locator('header svg').count() > 5);
+});
+
 await browser.close(); await server.close();
 process.exit(failed ? 1 : 0);

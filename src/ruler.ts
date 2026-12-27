@@ -5,8 +5,9 @@ export function drawRuler() {
   // Jarak angka "bulat" (1, 2, 5 × 10ⁿ) yang minimal 50px di layar.
   const min = 50 / (S.zoom * f), pow = 10 ** Math.floor(Math.log10(min)), step = [1, 2, 5, 10].find(n => n * pow >= min)! * pow;
   ctx.save(); ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, size); ctx.fillRect(0, 0, size, h);
-  ctx.fillStyle = ctx.strokeStyle = '#5a6478'; ctx.lineWidth = 1; ctx.font = '9px system-ui'; ctx.textBaseline = 'top';
+  const css = getComputedStyle(document.documentElement);
+  ctx.fillStyle = css.getPropertyValue('--panel'); ctx.fillRect(0, 0, w, size); ctx.fillRect(0, 0, size, h);
+  ctx.fillStyle = ctx.strokeStyle = css.getPropertyValue('--muted'); ctx.lineWidth = 1; ctx.font = '9px system-ui'; ctx.textBaseline = 'top';
   for (const [pan, length, vertical] of [[S.panX, w, false], [S.panY, h, true]] as const) {
     const px = step * f * S.zoom;
     for (let n = Math.ceil((size - pan) / px); pan + n * px < length; n++) {

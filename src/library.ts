@@ -1,3 +1,4 @@
+import { uid } from './uid';
 import { db } from './io';
 
 export type Kind = 'png' | 'svg' | 'lain';
@@ -12,7 +13,7 @@ const save = (next: Item[]) => db('readwrite', s => s.put(next, 'library')).then
 /** Simpan ke pustaka. Gambar yang isinya sama tidak digandakan. */
 export async function addToLibrary(file: File, src: string): Promise<Item> {
   const found = items.find(i => i.src === src);
-  const item = found ?? { id: crypto.randomUUID(), name: file.name, kind: kindOf(file), src };
+  const item = found ?? { id: uid(), name: file.name, kind: kindOf(file), src };
   if (!found) await save([item, ...items]);
   tab = item.kind; render();
   return item;
