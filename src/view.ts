@@ -1,3 +1,4 @@
+import { quadOf } from './distort';
 import { HIT } from './state';
 import { drawRuler } from './ruler';
 import { S, ctx, canvas, GRID, current, editable } from './state';
@@ -62,6 +63,12 @@ export function drawBox(o: Obj) {
     ctx.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
     if (o.locked) return;
     const k = HIT / S.zoom;
+    if (S.warp && o.kind === 'image') {
+      const q = quadOf(o).map(([x, y]) => [o.flipX ? -x : x, o.flipY ? -y : y]);
+      ctx.beginPath(); for (const [x, y] of q) ctx.lineTo(x, y); ctx.closePath(); ctx.stroke();
+      for (const [x, y] of q) { ctx.beginPath(); ctx.arc(x, y, k * .7, 0, Math.PI * 2); ctx.fill(); }
+      return;
+    }
     if (S.pointsMode && o.points) {
       const dot = (x: number, y: number, r: number) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
       corners(o).forEach(([x, y], i) => {

@@ -36,3 +36,6 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 @media(max-width:640px){main{flex-direction:column}aside{width:auto;height:40%;border-left:0;border-top:1px solid var(--line)}header{padding:6px;gap:3px}#brand,output{display:none}.drop{position:static}.drop>div{top:auto;left:8px;right:8px}}
 @media(pointer:coarse){button,select,input:not([type=checkbox]){min-height:36px}}
 @media(max-width:640px){header>button:not([data-a=export]),header summary{font-size:0;padding:8px}header summary::after{content:none}header>button svg,header summary svg{margin:0;width:19px;height:19px}}
+#sites{width:min(620px,95vw)}#site-list{max-height:60dvh;overflow:auto}#site-list details{border-bottom:1px solid var(--line)}#site-list summary{padding:8px 0;font-weight:600}#site-list summary::marker{color:var(--accent)}
+#site-list div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding-bottom:10px}#site-list a{border:1px solid var(--line);border-radius:8px;padding:6px 9px;text-decoration:none;color:var(--ink);font-weight:600}#site-list a:hover{background:var(--hover);border-color:var(--accent)}#site-list small{display:block;font-weight:400;color:var(--muted)}
+#sites-open{width:100%;margin-bottom:6px}

@@ -7,7 +7,7 @@ export const S = (() => {
   return {
     doc, history, pages: [doc], histories: [history], page: 0,
     assets: {} as Project['assets'], sel: [] as string[], clip: [] as Obj[], saved: [] as Version[],
-    ruler: false, zoom: 1, panX: 0, panY: 0, space: false, grid: false, pointsMode: false, unit: 'px' as 'px' | 'mm' | 'cm',
+    warp: false, ruler: false, zoom: 1, panX: 0, panY: 0, space: false, grid: false, pointsMode: false, unit: 'px' as 'px' | 'mm' | 'cm',
     pen: null as number[][] | null, marquee: null as Box | null, guides: {} as { x?: number; y?: number },
     drag: null as ((e: PointerEvent) => void) | null, timer: 0, frame: 0,
     projectId: '', projectName: '', dirty: false, writing: Promise.resolve() as Promise<unknown>,

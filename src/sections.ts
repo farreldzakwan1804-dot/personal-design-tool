@@ -2,7 +2,7 @@
 const RULES: [string, RegExp][] = [
   ['Posisi & ukuran', /^(X|Y|Lebar \(|Tinggi|Rotasi|Edit titik|Selesai edit|Geser titik)/],
   ['Teks', /^(Teks|Ukuran|Font|Ketebalan|Tebal ekstra|Miring|Jarak huruf|Huruf besar|Text box|Lebar box|Spasi baris|Rata tengah)/],
-  ['Gambar', /^(Crop|Tanpa masker|Kecerahan|Kontras|Saturasi|Hue|Hitam|Sepia|Invert)/],
+  ['Gambar', /^(Ubah sudut|Selesai ubah|Reset sudut|Crop|Tanpa masker|Kecerahan|Kontras|Saturasi|Hue|Hitam|Sepia|Invert)/],
   ['Rata & susun', /^(⇤|Flip|Sebar|Group|Ungroup|\d| \d)/],
 ];
 let open: string[] | '*' = ['Posisi & ukuran', 'Teks'];

@@ -1,3 +1,4 @@
+import { distorted } from './distort';
 import type { Doc, Obj, Project } from './model';
 import { layout, weightOf } from './text';
 import { corners, filterCss, gradientLine, images, segments } from './render';
@@ -28,7 +29,10 @@ export function toSVG(d: Doc, assets: Project['assets']): string {
     const fx = [o.blur ? `blur(${+o.blur}px)` : '', o.shadow ? `drop-shadow(0 ${o.shadow / 2}px ${o.shadow / 2}px #0008)` : ''].join(' ').trim();
     const paint = `fill="${esc(fill)}"${o.strokeW ? ` stroke="${esc(o.stroke ?? '#000000')}" stroke-width="${+o.strokeW}" stroke-linejoin="round"${o.dash ? ` stroke-dasharray="${o.strokeW * 3} ${o.strokeW * 2}"` : ''}` : ''}`;
     let el: string;
-    if (o.kind === 'image') {
+    if (o.kind === 'image' && o.quad && images.get(o.asset!)?.naturalWidth) {
+      const i = images.get(o.asset!)!, d2 = distorted(o, i, '', Math.min(4, Math.max(1, i.naturalWidth / o.w)));
+      el = `<image href="${d2.canvas.toDataURL('image/png')}" x="${d2.x}" y="${d2.y}" width="${d2.w}" height="${d2.h}" preserveAspectRatio="none"/>`;
+    } else if (o.kind === 'image') {
       const [l, t, r, b] = o.crop ?? [0, 0, 0, 0];
       const shape = (attr: string) => o.mask === 'ellipse' ? `<ellipse rx="${w}" ry="${h}" ${attr}/>`
         : o.mask === 'star' ? `<polygon points="${corners({ ...o, kind: 'star' }).join(' ')}" ${attr}/>`

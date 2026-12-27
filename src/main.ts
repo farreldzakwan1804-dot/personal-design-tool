@@ -13,6 +13,8 @@ import { download } from './io';
 import { showExport } from './exporter';
 import { initLibrary, addToLibrary } from './library';
 import './pointer';
+import { initSites } from './sites';
+import './warp';
 import { initSvgSearch } from './svgsearch';
 import { startFreehand } from './touch';
 import { showMenu } from './menu';
@@ -123,3 +125,6 @@ addEventListener('click', e => {
   for (const d of document.querySelectorAll<HTMLDetailsElement>('header .drop')) if (!d.contains(t) || t.tagName === 'BUTTON') d.open = false;
 });
 initTheme();
+declare const __BUILD__: string;
+$('#build').textContent = `Versi ${__BUILD__} UTC`;
+initSites();

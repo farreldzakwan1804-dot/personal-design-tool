@@ -223,5 +223,43 @@ await test('tema gelap tidak mengubah hasil desain', async ({ click, page, expor
   assert.ok(await page.locator('header svg').count() > 5);
 });
 
+await test('objek besar terpotong di tepi kanvas', async ({ click, page }) => {
+  await click('rect');
+  for (const l of ['Lebar (px)', 'Tinggi (px)']) { await page.getByLabel(l).fill('4000'); await page.getByLabel(l).press('Tab'); }
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  // Piksel di area kerja (pinggir kiri) harus tetap kosong, tengah kanvas berwarna.
+  const [edge, middle] = await page.evaluate(() => {
+    const c = document.querySelector('canvas'), x = c.getContext('2d');
+    return [[5, c.height / 2], [c.width / 2, c.height / 2]].map(([a, b]) => x.getImageData(a, b, 1, 1).data[3]);
+  });
+  assert.equal(edge, 0); assert.equal(middle, 255);
+});
+
+await test('ubah sudut gambar', async ({ click, page, objects, exportAs }) => {
+  const data = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#080'; x.fillRect(0, 0, 200, 200); return c.toDataURL().split(',')[1]; });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), click('image')]);
+  await chooser.setFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
+  await page.click('#ask [value="canvas"]');
+  await page.getByText('Ubah sudut bebas').click();
+  const b = await page.locator('canvas').boundingBox(), z = Math.min((b.width - 60) / 1080, (b.height - 60) / 1350);
+  const at = (x, y) => [b.x + (b.width - 1080 * z) / 2 + x * z, b.y + (b.height - 1350 * z) / 2 + y * z];
+  await page.mouse.move(...at(640, 775)); await page.mouse.down(); await page.mouse.move(...at(900, 1000), { steps: 5 }); await page.mouse.up();
+  const [o] = await objects();
+  assert.ok(o.quad && o.w > 300 && o.h > 300, JSON.stringify([o.w, o.h]));
+  await page.screenshot({ path: '/tmp/warp.png' });
+  assert.match((await exportAs('svg')).toString(), /<image /);
+});
+
+await test('situs aset: kategori, cari, tautan', async ({ page }) => {
+  await page.click('#sites-open');
+  assert.equal(await page.locator('#site-list details').count(), 24);
+  assert.equal(await page.locator('#site-list details[open]').count(), 0);
+  await page.fill('#sites input', 'mockup');
+  const links = await page.locator('#site-list a').evaluateAll(a => a.map(x => x.href));
+  assert.ok(links.length > 8 && links.every(h => h.startsWith('https://')));
+  await page.screenshot({ path: '/tmp/sites.png' });
+});
+
 await browser.close(); await server.close();
 process.exit(failed ? 1 : 0);

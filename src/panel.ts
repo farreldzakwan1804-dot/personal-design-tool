@@ -140,6 +140,11 @@ export function ui() {
     blend.onchange = () => { o.blend = (blend.value || undefined) as Obj['blend']; commit(); };
     box.append(blend);
     if (o.kind === 'image') {
+      const toggle = document.createElement('button');
+      toggle.textContent = S.warp ? 'Selesai ubah sudut' : 'Ubah sudut bebas';
+      toggle.onclick = () => { S.warp = !S.warp; ui(); };
+      box.append(toggle);
+      if (o.quad) { const reset = document.createElement('button'); reset.textContent = 'Reset sudut'; reset.onclick = () => { o.quad = undefined; commit(); }; box.append(reset); }
       const labels: Record<FilterName, string> = { brightness: 'Kecerahan %', contrast: 'Kontras %', saturate: 'Saturasi %', hue: 'Hue °', grayscale: 'Hitam-putih %', sepia: 'Sepia %', invert: 'Invert %' };
       for (const n of Object.keys(FILTERS) as FilterName[])
         field(box, labels[n], 'number', o.filters?.[n] ?? FILTERS[n], v => (o.filters = { ...o.filters, [n]: Math.max(0, +v) }));

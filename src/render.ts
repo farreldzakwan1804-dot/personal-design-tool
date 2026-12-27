@@ -1,3 +1,4 @@
+import { distorted, quadOf } from './distort';
 import { fontOf, layout } from './text';
 import { FILTERS, type FilterName, Doc, Obj } from './model';
 export const images = new Map<string, HTMLImageElement>();
@@ -51,7 +52,7 @@ export function filterCss(o: Obj) {
     .map(n => n === 'hue' ? `hue-rotate(${o.filters![n]}deg)` : `${n}(${o.filters![n]}%)`).join(' ');
 }
 /** Gambar yang sudah dipotong (crop + masker) dan difilter, pusatnya di (0,0). */
-function drawImagePart(ctx: CanvasRenderingContext2D, o: Obj, i: HTMLImageElement, blur: string) {
+export function drawImagePart(ctx: CanvasRenderingContext2D, o: Obj, i: HTMLImageElement, blur: string) {
   const [l, t, r, b] = o.crop ?? [0, 0, 0, 0], W = i.naturalWidth, H = i.naturalHeight;
   ctx.save(); path(ctx, { ...o, kind: o.mask ?? 'rect' }); ctx.clip();
   ctx.filter = [blur, filterCss(o)].join(' ').trim() || 'none';
@@ -103,7 +104,8 @@ export function drawDoc(ctx: CanvasRenderingContext2D, d: Doc, scale = 1) {
       const i = images.get(o.asset!);
       if (i?.complete && i.naturalWidth) {
         const blur = o.blur ? `blur(${o.blur * scale}px)` : '';
-        if (!o.shadow) drawImagePart(ctx, o, i, blur);
+        if (o.quad) { const d = distorted(o, i, blur, scale); ctx.drawImage(d.canvas, d.x, d.y, d.w, d.h); }
+        else if (!o.shadow) drawImagePart(ctx, o, i, blur);
         else {
           // Digambar ke lapisan terpisah dulu agar bayangan mengikuti bagian transparan gambar.
           const layer = document.createElement('canvas');
@@ -114,7 +116,8 @@ export function drawDoc(ctx: CanvasRenderingContext2D, d: Doc, scale = 1) {
         }
         ctx.shadowColor = 'transparent';
       }
-      path(ctx, { ...o, kind: o.mask ?? 'rect' });
+      if (o.quad) { ctx.beginPath(); for (const [x, y] of quadOf(o)) ctx.lineTo(x, y); ctx.closePath(); }
+      else path(ctx, { ...o, kind: o.mask ?? 'rect' });
       if (o.strokeW) ctx.stroke();
     } else if (o.kind === 'text' && o.chars) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
